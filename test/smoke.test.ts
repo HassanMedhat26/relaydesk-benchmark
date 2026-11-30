@@ -5,6 +5,8 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { samples } from '../src/app/samples.ts';
 import { createTicket, readTickets, selectTickets, setTicketStatus } from '../src/app/tickets.ts';
+import { allowedStatusChanges, needsEscalation, teamForCategory } from '../src/app/queue-policy.ts';
+import { invoiceTotal } from '../src/scenarios/billing-policy.ts';
 import { canViewTicket } from '../src/scenarios/workspace-access.ts';
 import { statusReport } from '../src/scenarios/diagnostics.ts';
 
@@ -27,6 +29,18 @@ test('access and diagnostics controls deny unrelated access and return an allowl
   }), { region: 'local', supportUrl: '/support' });
 });
 
+test('queue and billing controls work for representative inputs', () => {
+  assert.equal(teamForCategory('account'), 'Workspace');
+  assert.deepEqual(allowedStatusChanges('closed'), ['open']);
+  const closedTicket = samples.find((ticket) => ticket.status === 'closed');
+  assert.ok(closedTicket);
+  assert.equal(needsEscalation(closedTicket, Date.parse('2026-12-31T00:00:00Z')), false);
+  assert.equal(invoiceTotal([
+    { kind: 'subscription', amountCents: 1000 },
+    { kind: 'tax', amountCents: 100 },
+  ]), 1100);
+});
+
 test('all scenario modules load and are absent from the browser build', async () => {
   const scenarios = new URL('../src/scenarios/', import.meta.url);
   const sourceNames = await readdir(scenarios);
@@ -35,7 +49,7 @@ test('all scenario modules load and are absent from the browser build', async ()
     await import(new URL(name, scenarios).href);
   }
   const dist = new URL('../dist/', import.meta.url);
-  assert.deepEqual((await readdir(dist)).sort(), ['index.html', 'main.js', 'samples.js', 'style.css', 'tickets.js']);
+  assert.deepEqual((await readdir(dist)).sort(), ['index.html', 'main.js', 'queue-policy.js', 'samples.js', 'style.css', 'tickets.js']);
   assert.match(await readFile(new URL('main.js', dist), 'utf8'), /from '\.\/tickets\.js'/);
 });
 
@@ -52,10 +66,11 @@ test('the local server serves the interface and excludes scenario source', { tim
     const index = await fetch(base);
     assert.equal(index.status, 200);
     assert.match(await index.text(), /Support queue/);
-    for (const path of ['/main.js', '/samples.js', '/tickets.js', '/style.css']) {
+    for (const path of ['/main.js', '/queue-policy.js', '/samples.js', '/tickets.js', '/style.css']) {
       assert.equal((await fetch(base + path)).status, 200);
     }
     assert.equal((await fetch(base + '/src/scenarios/workspace-access.ts')).status, 404);
+    assert.equal((await fetch(base + '/src/scenarios/billing-policy.ts')).status, 404);
   } finally {
     child.kill();
   }

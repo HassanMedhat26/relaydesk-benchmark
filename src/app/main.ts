@@ -1,4 +1,6 @@
 import { samples } from './samples.ts';
+import { allowedStatusChanges, needsEscalation, teamForCategory } from './queue-policy.ts';
+import type { TicketCategory } from './queue-policy.ts';
 import { countActive, createTicket, readTickets, selectTickets, setTicketStatus } from './tickets.ts';
 import type { Status, Ticket } from './tickets.ts';
 
@@ -14,6 +16,7 @@ const sort = element<HTMLSelectElement>('sort');
 const list = element<HTMLUListElement>('tickets');
 const detailStatus = element<HTMLSelectElement>('detail-status');
 const newTitle = element<HTMLInputElement>('new-title');
+const newCategory = element<HTMLSelectElement>('new-category');
 
 let tickets = readTickets(localStorage.getItem(storageKey), samples);
 let selectedId: string | undefined;
@@ -49,7 +52,13 @@ function renderDetail() {
   element('detail-title').textContent = selected?.title ?? 'Ticket details';
   element('detail-copy').textContent = selected?.detail ?? 'Select a ticket to see its details.';
   element('detail-field').hidden = selected === undefined;
-  if (selected) detailStatus.value = selected.status;
+  const escalation = element('escalation');
+  escalation.hidden = !selected || !needsEscalation(selected, Date.now());
+  if (selected) {
+    const statuses = [selected.status, ...allowedStatusChanges(selected.status)];
+    detailStatus.replaceChildren(...statuses.map((status) => new Option(labels[status], status)));
+    detailStatus.value = selected.status;
+  }
 }
 
 function render() {
@@ -71,16 +80,20 @@ search.addEventListener('input', render);
 filter.addEventListener('change', render);
 sort.addEventListener('change', render);
 detailStatus.addEventListener('change', () => {
-  if (!selectedId) return;
-  tickets = setTicketStatus(tickets, selectedId, detailStatus.value as Status);
+  const selected = tickets.find((ticket) => ticket.id === selectedId);
+  const status = detailStatus.value as Status;
+  if (!selected || !allowedStatusChanges(selected.status).includes(status)) return;
+  tickets = setTicketStatus(tickets, selected.id, status);
   save();
 });
 element('create').addEventListener('submit', (event) => {
   event.preventDefault();
   const ticket = createTicket(tickets, newTitle.value, new Date());
+  ticket.team = teamForCategory(newCategory.value as TicketCategory);
   tickets = [ticket, ...tickets];
   selectedId = ticket.id;
   newTitle.value = '';
+  newCategory.value = 'general';
   search.value = '';
   filter.value = 'all';
   save();

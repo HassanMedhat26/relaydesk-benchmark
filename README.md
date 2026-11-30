@@ -18,6 +18,13 @@ npm test
 
 The smoke tests check that the build, app workflow functions, and representative scenario modules run. Some application behavior and scenario decisions are deliberately incorrect.
 
+## Product rules
+
+- New Billing, Account, and Reporting tickets go to the Billing, Workspace, and Reporting queues respectively. General tickets start unassigned.
+- An open ticket must move through In progress before it can be closed. Closed tickets can be reopened.
+- Urgent unresolved tickets escalate immediately. Other unresolved tickets escalate when their SLA expires. The SLA windows from Urgent through Low are 4, 8, 24, and 48 hours.
+- In the billing scenarios, loyalty discounts apply only to recurring subscription charges. Seats added during a cycle are billed for the remaining days. Pending and paid refunds both reserve part of the captured amount.
+
 ## Scan
 
 Give your scanner this directory as its repository root. Include `src/` and exclude generated `dist/`. Ask it to report file, symbol, severity, impact, and reasoning for each finding.

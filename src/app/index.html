@@ -33,11 +33,13 @@
         <section class="panel side" aria-label="Selected ticket">
           <h2 id="detail-title">Ticket details</h2>
           <p id="detail-copy">Select a ticket to see its details.</p>
-          <label id="detail-field" hidden>Update status<select id="detail-status"><option value="open">Open</option><option value="in-progress">In progress</option><option value="closed">Closed</option></select></label>
+          <p id="escalation" hidden>Needs escalation</p>
+          <label id="detail-field" hidden>Update status<select id="detail-status"></select></label>
         </section>
         <form class="panel side" id="create">
           <h2>New ticket</h2>
           <label>Title<input id="new-title" required maxlength="90" placeholder="Describe the issue"></label>
+          <label>Category<select id="new-category"><option value="general">General</option><option value="billing">Billing</option><option value="account">Account</option><option value="reporting">Reporting</option></select></label>
           <button>Create ticket</button>
         </form>
       </aside>
