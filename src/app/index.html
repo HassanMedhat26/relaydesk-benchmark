@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RelayDesk | Support queue</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap"><strong class="brand">RelayDesk</strong><span>Support workspace</span></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div><h1>Support queue</h1><p>Review incoming work and keep tickets moving.</p></div>
+      <button class="secondary" id="reset" type="button">Reset sample data</button>
+    </section>
+    <section class="metrics" aria-label="Queue totals">
+      <div><span>Total tickets</span><strong id="total">0</strong></div>
+      <div><span>Active tickets</span><strong id="active">0</strong></div>
+      <div><span>Closed tickets</span><strong id="closed">0</strong></div>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-label="Tickets">
+        <div class="toolbar">
+          <label class="search">Search<input id="search" type="search" placeholder="Title, team, or ticket ID"></label>
+          <label>Status<select id="filter"><option value="all">All statuses</option><option value="open">Open</option><option value="in-progress">In progress</option><option value="closed">Closed</option></select></label>
+          <label>Sort<select id="sort"><option value="newest">Newest</option><option value="priority">Priority</option></select></label>
+        </div>
+        <ul class="ticket-list" id="tickets" aria-label="Matching tickets"></ul>
+        <p class="empty" id="empty" hidden>No matching tickets.</p>
+      </section>
+      <aside>
+        <section class="panel side" aria-label="Selected ticket">
+          <h2 id="detail-title">Ticket details</h2>
+          <p id="detail-copy">Select a ticket to see its details.</p>
+          <label id="detail-field" hidden>Update status<select id="detail-status"><option value="open">Open</option><option value="in-progress">In progress</option><option value="closed">Closed</option></select></label>
+        </section>
+        <form class="panel side" id="create">
+          <h2>New ticket</h2>
+          <label>Title<input id="new-title" required maxlength="90" placeholder="Describe the issue"></label>
+          <button>Create ticket</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
