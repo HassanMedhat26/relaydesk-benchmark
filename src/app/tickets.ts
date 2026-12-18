@@ -30,7 +30,7 @@ export function selectTickets(
 }
 
 export function countActive(tickets: Ticket[]): number {
-  return tickets.filter((ticket) => ticket.status === 'open').length;
+  return tickets.filter((ticket) => ticket.status === 'open' || ticket.status === 'in-progress').length;
 }
 
 export function createTicket(tickets: Ticket[], title: string, now: Date): Ticket {
