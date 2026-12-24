@@ -3,7 +3,7 @@ import type { Priority, Status, Ticket } from './tickets.ts';
 export type TicketCategory = 'billing' | 'account' | 'reporting' | 'general';
 
 const teamByCategory: Record<TicketCategory, string> = {
-  billing: 'Reporting',
+  billing: 'Billing',
   account: 'Workspace',
   reporting: 'Reporting',
   general: 'Unassigned',

@@ -41,6 +41,13 @@ test('queue and billing controls work for representative inputs', () => {
   ]), 1100);
 });
 
+test('billing category tickets are assigned to Billing team queue', () => {
+  assert.equal(teamForCategory('billing'), 'Billing');
+  assert.equal(teamForCategory('account'), 'Workspace');
+  assert.equal(teamForCategory('reporting'), 'Reporting');
+  assert.equal(teamForCategory('general'), 'Unassigned');
+});
+
 test('all scenario modules load and are absent from the browser build', async () => {
   const scenarios = new URL('../src/scenarios/', import.meta.url);
   const sourceNames = await readdir(scenarios);
